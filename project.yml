@@ -1,0 +1,31 @@
+name: FourLeaf
+options:
+  bundleIdPrefix: com.fourleaf
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+targets:
+  FourLeaf:
+    type: application
+    platform: iOS
+    sources:
+      - path: ios/App
+      - path: www
+        type: folder
+    scheme:
+      build:
+        targets:
+          FourLeaf: all
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.fourleaf.game
+        PRODUCT_NAME: FourLeaf
+        SWIFT_VERSION: "5.0"
+        INFOPLIST_FILE: ios/App/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ENABLE_BITCODE: NO
+        ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES: YES
