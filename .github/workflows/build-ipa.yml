@@ -6,8 +6,15 @@ on:
   workflow_dispatch:
 
 jobs:
+  probe-linux:
+    name: Probe Linux
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "linux-ok"
+
   build:
     name: Build unsigned IPA
+    needs: probe-linux
     runs-on: macos-latest
     steps:
       - name: Checkout
