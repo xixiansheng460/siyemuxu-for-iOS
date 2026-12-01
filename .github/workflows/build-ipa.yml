@@ -5,6 +5,11 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+  actions: read
+  checks: read
+
 jobs:
   probe-linux:
     name: Probe Linux
@@ -57,3 +62,12 @@ jobs:
           name: FourLeaf-unsigned-ipa
           path: FourLeaf.ipa
           retention-days: 30
+
+      - name: Publish IPA to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "ipa-v${{ github.run_number }}" FourLeaf.ipa \
+            --prerelease \
+            --title "四叶苜蓿 IPA #${{ github.run_number }}" \
+            --notes "未签名 IPA，供自有签名工具处理。"
