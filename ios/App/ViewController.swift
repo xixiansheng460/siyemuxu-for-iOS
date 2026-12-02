@@ -7,12 +7,7 @@ class ViewController: UIViewController, WKNavigationDelegate {
     override func loadView() {
         let config = WKWebViewConfiguration()
 
-        // 允许 file:// 页面读取同目录资源（data/*.json、图片、音频、视频）
-        let prefs = WKPreferences()
-        prefs.setValue(true, forKey: "allowFileAccessFromFileURLs")
-        prefs.setValue(true, forKey: "allowUniversalAccessFromFileURLs")
-        config.preferences = prefs
-        config.setValue(true, forKey: "allowFileAccessFromFileURLs")
+        // 游戏通过 App 内 127.0.0.1 本地 HTTP 服务加载，不再依赖 file:// 权限。
 
         // 音视频内联播放、不强制用户手势解锁
         config.allowsInlineMediaPlayback = true
@@ -37,13 +32,16 @@ class ViewController: UIViewController, WKNavigationDelegate {
         webView.frame = view.bounds
         webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
 
-        guard let www = Bundle.main.resourceURL?.appendingPathComponent("www"),
-              FileManager.default.fileExists(atPath: www.path),
-              let indexURL = URL(string: "index.html", relativeTo: www) else {
-            showFatal("缺少 www/index.html 资源")
-            return
+        do {
+            try LocalHTTPServer.shared.start()
+            guard let indexURL = LocalHTTPServer.shared.serverURL else {
+                showFatal("本地 HTTP 服务未返回地址")
+                return
+            }
+            webView.load(URLRequest(url: indexURL))
+        } catch {
+            showFatal("本地 HTTP 服务启动失败：\(error.localizedDescription)")
         }
-        webView.loadFileURL(indexURL, allowingReadAccessTo: www)
     }
 
     private func showFatal(_ message: String) {
