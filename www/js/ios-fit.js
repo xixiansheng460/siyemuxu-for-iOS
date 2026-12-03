@@ -1,39 +1,59 @@
 //=============================================================================
-// ios-fit.js —— iPhone / iPad 屏幕适配
-// 把游戏画面按等比缩放后的尺寸水平垂直居中（多余区域留黑边）。
-// RPGMV 的触控坐标换算使用 canvas.offsetLeft / offsetTop，
-// 所以直接设置 style.left / style.top 即可保证点击位置仍然正确。
+// ios-fit.js —— iPhone / iPad 等比适配
+// 游戏逻辑分辨率固定为 816×624，这里按窗口等比缩放并居中；
+// GameCanvas、UpperCanvas、GameVideo 三层使用同一 CSS 尺寸和偏移量，
+// 避免 RPGMV 自身居中逻辑在 WKWebView 中造成层级错位或比例失真。
 //=============================================================================
 (function () {
     'use strict';
 
-    function gameCanvas() {
-        return document.getElementById('GameCanvas') || document.querySelector('canvas');
+    var FALLBACK_WIDTH = 816;
+    var FALLBACK_HEIGHT = 624;
+
+    function logicalSize() {
+        var width = FALLBACK_WIDTH;
+        var height = FALLBACK_HEIGHT;
+        if (typeof Graphics !== 'undefined' && Graphics.boxWidth && Graphics.boxHeight) {
+            width = Graphics.boxWidth;
+            height = Graphics.boxHeight;
+        }
+        return { width: width, height: height };
     }
 
-    function centerElement(el, cssW, cssH) {
-        if (!el) return;
-        var left = Math.max(0, Math.round((window.innerWidth - cssW) / 2));
-        var top = Math.max(0, Math.round((window.innerHeight - cssH) / 2));
-        el.style.left = left + 'px';
-        el.style.top = top + 'px';
+    function layers() {
+        return [
+            document.getElementById('GameCanvas'),
+            document.getElementById('UpperCanvas'),
+            document.getElementById('GameVideo')
+        ].filter(Boolean);
     }
 
     function fit() {
-        var canvas = gameCanvas();
-        if (!canvas) return;
-        var cssW = canvas.offsetWidth;
-        var cssH = canvas.offsetHeight;
-        if (!cssW || !cssH) return;
+        var logical = logicalSize();
+        var viewWidth = window.innerWidth || document.documentElement.clientWidth;
+        var viewHeight = window.innerHeight || document.documentElement.clientHeight;
+        var scale = Math.min(viewWidth / logical.width, viewHeight / logical.height);
+        var cssWidth = Math.round(logical.width * scale);
+        var cssHeight = Math.round(logical.height * scale);
+        var left = Math.max(0, Math.round((viewWidth - cssWidth) / 2));
+        var top = Math.max(0, Math.round((viewHeight - cssHeight) / 2));
 
-        centerElement(canvas, cssW, cssH);
-
-        var video = document.getElementById('GameVideo');
-        if (video) {
-            video.style.width = cssW + 'px';
-            video.style.height = cssH + 'px';
-            centerElement(video, cssW, cssH);
+        if (typeof Graphics !== 'undefined') {
+            Graphics._realScale = scale;
         }
+
+        layers().forEach(function (element) {
+            element.style.position = 'absolute';
+            element.style.margin = '0';
+            element.style.left = left + 'px';
+            element.style.top = top + 'px';
+            element.style.width = cssWidth + 'px';
+            element.style.height = cssHeight + 'px';
+        });
+
+        document.body.style.margin = '0';
+        document.body.style.overflow = 'hidden';
+        document.body.style.background = '#000';
     }
 
     window.addEventListener('resize', fit);
@@ -42,14 +62,17 @@
     function hook() {
         if (typeof Graphics === 'undefined') return false;
         if (Graphics._updateCanvasFitHooked) return true;
-        var orig = Graphics._updateCanvas;
+
+        var originalUpdateCanvas = Graphics._updateCanvas;
         Graphics._updateCanvas = function () {
-            orig.apply(this, arguments);
+            originalUpdateCanvas.apply(this, arguments);
             fit();
         };
         Graphics._updateCanvasFitHooked = true;
+
         fit();
         setTimeout(fit, 300);
+        setTimeout(fit, 1000);
         return true;
     }
 
