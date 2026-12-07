@@ -1,4 +1,4 @@
-# get-IPA —《四叶苜蓿-第二章》iOS 打包工程
+# siyemuxu-for-iOS —《四叶苜蓿-第二章》iOS 打包工程
 
 把 RPG Maker MV 网页游戏（`www`）装进一个极简 WKWebView 壳，由 GitHub Actions 在云端
 macOS 上编译出**未签名 IPA**，下载后用本地签名工具重签并侧载到 iPhone / iPad。
@@ -8,7 +8,7 @@ macOS 上编译出**未签名 IPA**，下载后用本地签名工具重签并侧
 ## 目录结构
 
 ```
-get-IPA/
+siyemuxu-for-iOS/
 ├── project.yml                 # XcodeGen 工程描述（云端生成 .xcodeproj）
 ├── .github/workflows/build-ipa.yml   # 云端编译 → 打包 IPA → 上传产物
 ├── ios/App/
