@@ -73,7 +73,34 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          cat > RELEASE_NOTES.md <<EOF
+          ## 🍀 《${GAME_NAME}》${APP_VERSION} 已完成 iOS 打包
+
+          第二章的旅程已经装进这枚未签名 IPA：游戏 \`www\` 资源随 App Bundle 一起发布，启动时通过本地 Scheme 加载，不依赖局域网端口或外部网页服务。
+
+          ### 版本信息
+          - 游戏显示名：${GAME_NAME}
+          - 版本号：${APP_VERSION}
+          - 工程 / IPA 标识：${ARTIFACT_NAME}-${APP_VERSION}
+          - 最低系统：iOS 15.0
+          - 包标识：com.fourleaf.game
+          - 应用图标：1024×1024 AppIcon
+
+          ### 适配说明
+          - 音频统一为 \`.m4a\`（AAC），视频统一为 \`.mp4\`（H.264/AAC），避免 iOS 直接播放旧版 \`.ogg\` / \`.webm\`。
+          - 画面按 iPhone / iPad 屏幕等比缩放并居中；正式包已移除顶部诊断信息。
+          - 游戏资源使用 App Bundle 内本地资源加载，不要求本地网络权限。
+
+          ### 安装提醒
+          1. 本 IPA **未包含 Apple 开发者签名、描述文件或越狱组件**。
+          2. 下载后需要用你自己的签名工具重签，再侧载到 iPhone / iPad。
+          3. 若系统提示开发者不受信任，请检查签名证书、描述文件及设备管理设置。
+          4. 云端 Actions 只负责编译和打包，不处理 App Store 上架、推送通知或 iCloud 存档。
+
+          > IPA / Release 资产名使用 ASCII 标识，是为了避免 GitHub 清洗中文文件名；设备桌面显示名仍为「${GAME_NAME}」。
+          EOF
+
           gh release create "ipa-v${{ github.run_number }}" "${ARTIFACT_NAME}-${APP_VERSION}.ipa" \
             --prerelease \
             --title "${GAME_NAME} ${APP_VERSION} IPA #${{ github.run_number }}" \
-            --notes "未签名 IPA，供自有签名工具处理。版本：${APP_VERSION}。"
+            --notes-file RELEASE_NOTES.md
