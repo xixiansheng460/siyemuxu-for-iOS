@@ -21,6 +21,9 @@ jobs:
     name: Build unsigned IPA
     needs: probe-linux
     runs-on: macos-15-intel
+    env:
+      GAME_NAME: 四叶苜蓿-第二章
+      APP_VERSION: 1.0.1
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -52,22 +55,24 @@ jobs:
           echo "Found: $APP"
 
       - name: Package IPA
-        run: bash scripts/package-ipa.sh "$APP_PATH" FourLeaf
+        run: bash scripts/package-ipa.sh "$APP_PATH" "${GAME_NAME}-${APP_VERSION}"
         env:
           APP_PATH: ${{ steps.app.outputs.path }}
+          GAME_NAME: ${{ env.GAME_NAME }}
+          APP_VERSION: ${{ env.APP_VERSION }}
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: FourLeaf-unsigned-ipa
-          path: FourLeaf.ipa
+          name: unsigned-ipa
+          path: ${{ env.GAME_NAME }}-${{ env.APP_VERSION }}.ipa
           retention-days: 30
 
       - name: Publish IPA to GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "ipa-v${{ github.run_number }}" FourLeaf.ipa \
+          gh release create "ipa-v${{ github.run_number }}" "${GAME_NAME}-${APP_VERSION}.ipa" \
             --prerelease \
-            --title "四叶苜蓿 IPA #${{ github.run_number }}" \
-            --notes "未签名 IPA，供自有签名工具处理。"
+            --title "${GAME_NAME} ${APP_VERSION} IPA #${{ github.run_number }}" \
+            --notes "未签名 IPA，供自有签名工具处理。版本：${APP_VERSION}。"
