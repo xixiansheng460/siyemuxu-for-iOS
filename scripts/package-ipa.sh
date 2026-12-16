@@ -4,7 +4,7 @@
 set -euo pipefail
 
 APP_PATH="$1"
-OUT_NAME="${2:-四叶苜蓿-第二章-1.0.1}"
+OUT_NAME="${2:-siyemuxu-chapter2-1.0.1}"
 
 if [[ ! -d "$APP_PATH" ]]; then
   echo "ERROR: .app 不存在: $APP_PATH"
