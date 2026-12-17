@@ -24,7 +24,7 @@ jobs:
     env:
       GAME_NAME: 四叶苜蓿-第二章
       ARTIFACT_NAME: siyemuxu-chapter2
-      APP_VERSION: 1.0.1
+      APP_VERSION: 1.0.2
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -76,11 +76,18 @@ jobs:
           cat > RELEASE_NOTES.md <<EOF
           ## 🍀 《${GAME_NAME}》${APP_VERSION} 已完成 iOS 打包
 
-          第二章的旅程已经装进这枚未签名 IPA：游戏 \`www\` 资源随 App Bundle 一起发布，启动时通过本地 Scheme 加载，不依赖局域网端口或外部网页服务。
+          第二章的旅程已经装进这枚未签名 IPA：游戏 \`www\` 资源随 App Bundle 一起发布，启动时通过本地 Scheme 加载，不依赖局域网端口或外部网页服务。本版新增完整的虚拟按键操作层，横屏触控体验更进一步。
+
+          ### 本版更新：虚拟按键
+          - 按原版 QJ-Button 规格还原 13 个常驻虚拟按键：显示/隐藏、A、PGUP、PGDN、方向十字、Ctrl、Shift、确定、取消。
+          - 优先适配 iPhone 与 iPad 横屏：按键相对 WebView 视口四角定位，并自动避让刘海、圆角与 Home 指示条安全区。
+          - 方向盘支持 3×3 区域拖动与八方向吸附，拖动时显示跟随手指的摇杆底盘；全部按键支持多点触控（例如边跑边按 A）。
+          - 虚拟按键与游戏原生触摸共存：按住按钮时仍可点击、拖动游戏画布，互不干扰。
+          - 左上角「显示/隐藏」可随时收起其余 12 个按键，再次点击恢复。
 
           ### 版本信息
           - 游戏显示名：${GAME_NAME}
-          - 版本号：${APP_VERSION}
+          - 版本号：${APP_VERSION}（Build 102）
           - 工程 / IPA 标识：${ARTIFACT_NAME}-${APP_VERSION}
           - 最低系统：iOS 15.0
           - 包标识：com.fourleaf.game

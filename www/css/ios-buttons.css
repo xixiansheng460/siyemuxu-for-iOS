@@ -1,0 +1,51 @@
+/*=============================================================================
+ * ios-buttons.css —— iOS 虚拟按键覆盖层样式
+ * 规格：素材资源/虚拟按键布局规格/虚拟按键布局规格.md
+ * - 按钮 position: fixed，相对 WebView 视口定位，由 ios-buttons.js 计算 left/top/width/height。
+ * - 层级高于 GameCanvas(1) / GameVideo(2) / UpperCanvas(3)，低于 ErrorPrinter(99)。
+ * - 只在按钮自身开启 pointer-events，其余区域触摸继续交给游戏画布。
+ *=============================================================================*/
+
+.tzv-btn {
+    position: fixed;
+    z-index: 50;
+    display: block;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background-repeat: no-repeat;
+    background-position: 0 0;
+    background-size: 100% 100%;
+    /* 插件默认 opacity: 200 (200/255) */
+    opacity: 0.7843137254901961;
+    pointer-events: auto;
+    touch-action: none;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-user-drag: none;
+    -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+}
+
+/* 按 TZ1 隐藏其余按键（TZButtonVisible == true） */
+.tzv-btn.tzv-hidden {
+    display: none !important;
+}
+
+/* TZ6 方向盘跟随底盘：仅拖动方向盘时显示在手指下方 */
+#tzv-knob {
+    position: fixed;
+    z-index: 55;
+    display: none;
+    background-repeat: no-repeat;
+    background-position: 0 0;
+    background-size: 100% 100%;
+    /* dirButton 默认 opacity: 100 (100/255) */
+    opacity: 0.39215686274509803;
+    pointer-events: none;
+    touch-action: none;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-user-drag: none;
+}

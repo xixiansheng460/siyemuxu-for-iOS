@@ -25,7 +25,7 @@ siyemuxu-for-iOS/
 
 1. 推送代码到 `siyemuxu-for-iOS` 仓库的 `main` / `master` 分支（或在 Actions 页手动 Run workflow）。
 2. Actions 在 `macos-15-intel` runner 上：装 XcodeGen → 生成工程 → `xcodebuild` 编译（关闭签名）→ 组装 IPA。
-3. 编译完成后，在该次运行的 **Actions → Artifacts** 或 GitHub Release 下载 `siyemuxu-chapter2-1.0.1.ipa`；安装到设备后，桌面显示名仍为 `四叶苜蓿-第二章`。
+3. 编译完成后，在该次运行的 **Actions → Artifacts** 或 GitHub Release 下载 `siyemuxu-chapter2-1.0.2.ipa`；安装到设备后，桌面显示名仍为 `四叶苜蓿-第二章`。
 4. IPA 为**未签名**，用你自己的签名工具重签后安装。
 
 ## 关键配置（按需修改）
@@ -34,10 +34,11 @@ siyemuxu-for-iOS/
 |---|---|---|
 | Bundle Identifier | `project.yml` → `PRODUCT_BUNDLE_IDENTIFIER` | `com.fourleaf.game` |
 | 应用显示名 | `ios/App/Info.plist` → `CFBundleDisplayName` | 四叶苜蓿-第二章 |
-| 版本号 | `.github/workflows/build-ipa.yml`、`Info.plist`、IPA 文件名 | 1.0.1 |
+| 版本号 | `.github/workflows/build-ipa.yml`、`Info.plist`、IPA 文件名 | 1.0.2 |
 | 最低 iOS 版本 | `project.yml` → `deploymentTarget.iOS` | 15.0 |
 | 应用图标 | `ios/App/Assets.xcassets/AppIcon.appiconset/icon_1024.png` | 1024×1024 |
-| 工程 / IPA 名称 | `project.yml`、`.github/workflows/build-ipa.yml` | `siyemuxu-chapter2-1.0.1`（Release 标题使用中文游戏名） |
+| 工程 / IPA 名称 | `project.yml`、`.github/workflows/build-ipa.yml` | `siyemuxu-chapter2-1.0.2`（Release 标题使用中文游戏名） |
+| 虚拟按键 | `www/js/ios-buttons.js`、`www/css/ios-buttons.css`、`www/img/virtual_buttons/` | 13 个常驻按键 + 跟随摇杆底盘；适配 iPhone / iPad 横屏 |
 
 ## 注意事项
 
